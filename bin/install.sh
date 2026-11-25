@@ -131,6 +131,7 @@ if [ "$DO_SYMLINKS" -eq 1 ]; then
   link "$REPO_DIR/wezterm.lua"     "$HOME/.config/wezterm/wezterm.lua"
   link "$REPO_DIR/nvim"            "$HOME/.config/nvim"
   link "$REPO_DIR/tmux.conf"       "$HOME/.tmux.conf"
+  link "$REPO_DIR/bin/twatch"      "$HOME/.local/bin/twatch"   # TrackIt watcher pause
 
   # Agent config. ~/.claude.json is deliberately absent: it is session state,
   # not config. MCP servers get rendered into it further down instead.

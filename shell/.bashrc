@@ -178,6 +178,17 @@ PROMPT_DIRTRIM=2
 [ -f "$HOME/.agentrc" ] && . "$HOME/.agentrc"
 
 # ---------------------------------------------------------------------------
+# TrackIt terminal watcher: each command, folder, exit code and duration go to
+# ~/.local/state/trackit-watch/bash-<day>.jsonl (tokens redacted, leading-space
+# commands skipped). Pause with `twatch off`. Lives next to this file in the
+# repo; .bashrc itself is a symlink, so resolve it first.
+# ---------------------------------------------------------------------------
+__tw_hook="$(readlink -f "${BASH_SOURCE[0]}")"
+__tw_hook="${__tw_hook%/*}/trackit-watch.sh"
+[ -f "$__tw_hook" ] && . "$__tw_hook"
+unset __tw_hook
+
+# ---------------------------------------------------------------------------
 # Prompt: Starship.
 # ---------------------------------------------------------------------------
 if [ -x "$(command -v starship)" ]; then
@@ -214,6 +225,8 @@ __osc7_cwd() {
 }
 
 __precmd() {
+    # First, while Starship's saved exit status is still the command's.
+    declare -F __tw_precmd >/dev/null && __tw_precmd "${STARSHIP_CMD_STATUS:-$?}"
     __prompt_gap
     __osc7_cwd
 }

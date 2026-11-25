@@ -46,3 +46,7 @@ require("lazy").setup({
   -- Auto pairs / closing brackets
   { "windwp/nvim-autopairs", event = "InsertEnter", config = true },
 })
+
+-- TrackIt terminal watcher: logs normal-mode commands (not typed text) to
+-- ~/.local/state/trackit-watch/. Pause with `twatch off`.
+pcall(function() require("trackit_watch").setup() end)

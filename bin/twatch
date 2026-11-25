@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# twatch — pause or resume TrackIt's terminal watcher (Neovim, bash, tmux logs).
+#
+# Usage:  twatch on        resume logging (● shows in the tmux status bar)
+#         twatch off       pause logging; nothing is written while paused
+#         twatch toggle
+#         twatch status    on/off plus today's log sizes
+#         twatch prune     delete logs older than 14 days (run daily by the bash hook)
+#         twatch tmux ACTION WINDOW PANE LAYOUT_BEFORE LAYOUT_AFTER ZOOMED
+#                          append one tmux action (called by tmux.conf hooks)
+#
+# Logs: ~/.local/state/trackit-watch/{nvim,bash,tmux}-YYYY-MM-DD.jsonl, one per
+# day, kept 14 days. All three check the same flag file: <dir>/paused.
+# Override the folder with $TRACKIT_WATCH_DIR.
+# Named twatch so it never shadows procps `watch`.
+
+set -euo pipefail
+
+DIR="${TRACKIT_WATCH_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/trackit-watch}"
+PAUSED="$DIR/paused"
+KEEP_DAYS=14
+
+usage() { sed -n '2,15s/^# \{0,1\}//p' "$0"; }
+
+json_str() {
+  local s=$1
+  s=${s//\\/\\\\}
+  s=${s//\"/\\\"}
+  s=${s//$'\t'/\\t}
+  s=${s//$'\n'/\\n}
+  s=${s//$'\r'/\\r}
+  s=${s//[$'\001'-$'\037']/}
+  printf '"%s"' "$s"
+}
+
+# Tell a running tmux server so the ● updates at once.
+tmux_flag() {
+  command -v tmux >/dev/null 2>&1 || return 0
+  tmux set -g @tw_on "$1" 2>/dev/null && tmux refresh-client -S 2>/dev/null
+  return 0
+}
+
+on()  { rm -f "$PAUSED"; tmux_flag "●"; echo "twatch: on"; }
+off() { mkdir -p -m 700 "$DIR"; : > "$PAUSED"; tmux_flag ""; echo "twatch: off (paused)"; }
+
+status() {
+  if [ -e "$PAUSED" ]; then echo "twatch: off (paused)"; else echo "twatch: on"; fi
+  local today f
+  today=$(date +%F)
+  for f in "$DIR"/*-"$today".jsonl; do
+    [ -e "$f" ] || continue
+    printf '  %-24s %6s lines\n' "${f##*/}" "$(wc -l < "$f")"
+  done
+}
+
+prune() {
+  [ -d "$DIR" ] || return 0
+  find "$DIR" -maxdepth 1 -name '*.jsonl' -mtime +$((KEEP_DAYS - 1)) -delete
+}
+
+tmux_event() {
+  [ "$#" -eq 6 ] || { usage >&2; exit 2; }
+  [ -e "$PAUSED" ] && return 0
+  local ts=${EPOCHREALTIME/,/.}
+  mkdir -p -m 700 "$DIR"
+  printf '{"ts":%s,"src":"tmux","kind":"action","action":%s,"window":%s,"pane":%s,"layout_before":%s,"layout_after":%s,"zoomed":%s}\n' \
+    "$ts" "$(json_str "$1")" "$(json_str "$2")" "$(json_str "$3")" \
+    "$(json_str "$4")" "$(json_str "$5")" "$([ "$6" = 1 ] && echo true || echo false)" \
+    >> "$DIR/tmux-$(date +%F).jsonl"
+}
+
+cmd=${1:-status}
+[ "$#" -gt 0 ] && shift
+case $cmd in
+  on) on ;;
+  off) off ;;
+  toggle) if [ -e "$PAUSED" ]; then on; else off; fi ;;
+  status) status ;;
+  prune) prune ;;
+  tmux) tmux_event "$@" ;;
+  -h|--help|help) usage ;;
+  *) usage >&2; exit 2 ;;
+esac
