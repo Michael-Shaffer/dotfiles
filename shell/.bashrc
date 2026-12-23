@@ -278,6 +278,10 @@ if [[ ${BLE_VERSION-} ]]; then
     # nagging mid-word. ble.sh still provides suggestions and completion.
     bleopt highlight_syntax=
 
+    # No "[ble: exit 1]" line after a failed command: the prompt already shows
+    # the exit code and turns its ❯ red.
+    bleopt exec_errexit_mark=
+
     ble-attach
     __PROMPT_GAP_ARMED=1
 fi

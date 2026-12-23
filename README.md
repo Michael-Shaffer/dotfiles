@@ -14,6 +14,7 @@ experience across home, work, and laptop — Linux, macOS, or Windows (WSL).
 | History          | (`atuin`, via .bashrc) | fuzzy ctrl-r, replaces bash history |
 | Editor          | `nvim/`              | Neovim: Catppuccin, Treesitter, explorer |
 | Multiplexer     | `tmux.conf`         | Persistent, reattachable agent sessions |
+| Python errors   | `python/usercustomize.py` | Coloured tracebacks on Python < 3.13 |
 | Agents          | `ai/`                | Claude Code settings + MCP servers      |
 
 ## Layout
