@@ -133,6 +133,11 @@ if [ "$DO_SYMLINKS" -eq 1 ]; then
   link "$REPO_DIR/tmux.conf"       "$HOME/.tmux.conf"
   link "$REPO_DIR/bin/twatch"      "$HOME/.local/bin/twatch"   # TrackIt watcher pause
 
+  # Coloured tracebacks for a python3 older than 3.13 (newer ones have them).
+  if command -v python3 >/dev/null && python3 -c 'import sys; sys.exit(sys.version_info >= (3, 13))' 2>/dev/null; then
+    link "$REPO_DIR/python/usercustomize.py" "$(python3 -m site --user-site)/usercustomize.py"
+  fi
+
   # Agent config. ~/.claude.json is deliberately absent: it is session state,
   # not config. MCP servers get rendered into it further down instead.
   echo "==> Linking agent configs"
