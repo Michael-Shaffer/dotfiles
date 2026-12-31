@@ -272,6 +272,25 @@ if [[ ${BLE_VERSION-} ]]; then
     ble-face auto_complete=fg=8
     bleopt complete_auto_delay=300
 
+    # The rest of ble.sh's completion/selection colours also assume a light
+    # terminal: near-white boxes behind inserted text, inverse-video menu
+    # entries, everything underlined. Same Kanagawa hexes as wezterm.lua.
+    ble-face region='bg=#2d4f67'                    # selected text
+    ble-face region_target='bg=#2d4f67'
+    ble-face region_match='bg=#223249'              # Ctrl-R match
+    ble-face region_insert=none                     # word Tab just inserted
+    ble-face menu_complete_selected='bg=#2d4f67'    # current menu entry
+    ble-face menu_filter_fixed=bold                 # typing to narrow the menu
+    ble-face menu_filter_input='fg=#e6c384,bold'
+    ble-face overwrite_mode='fg=#1f1f28,bg=#e6c384'
+    ble-face vbell='fg=#727169'
+    ble-face vbell_erase=none
+    # Colour files in the menu exactly as `ls` does (~/.dircolors).
+    bleopt filename_ls_colors="${LS_COLORS-}"
+    ble-face filename_ls_colors=none
+    ble-face filename_other=none
+    ble-face filename_directory='fg=blue,bold'
+
     # No syntax colouring of the command line. Its defaults put unknown
     # commands (and half-typed ones, until the word is finished) on a solid
     # red background and coloured builtins red, so it read as a spell checker
