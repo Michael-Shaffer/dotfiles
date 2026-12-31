@@ -73,6 +73,12 @@ else
   echo "    cp $REPO_DIR/ai/mcp/mcp.env.example $ENV_FILE && chmod 600 $ENV_FILE"
 fi
 
+# Which side we are running from. Needed by the auto-detection below as well as
+# by the client paths further down.
+os="$(uname -s)"
+is_wsl=0
+grep -qi microsoft /proc/version 2>/dev/null && is_wsl=1
+
 # Auto-detect anything the env file did not set.
 if [ -z "${UV_BIN:-}" ]; then
   UV_BIN="$(command -v uv || true)"
@@ -95,21 +101,32 @@ case "${UV_BIN:-}" in
 esac
 export UV_BIN="${UV_BIN:-}"
 
+# The servers live in this repo, so the default is just a path inside it.
+#
+# The exception is WSL. A Linux-side checkout is invisible to the Windows-side
+# Claude Desktop, which gets rendered from here too — `\\wsl$\...` is not a path
+# `uv.exe` can be handed. When this checkout is Linux-side and a Windows-side one
+# exists, that one is the value both clients can reach.
 if [ -z "${MCP_SRC_DIR:-}" ]; then
-  for _d in "$HOME/Projects/MCP" /mnt/c/Users/*/Projects/MCP /c/Users/*/Projects/MCP; do
-    [ -d "$_d" ] && { MCP_SRC_DIR="$_d"; break; }
-  done
-  unset _d
+  _rel="ai/mcp/local-readonly"
+  MCP_SRC_DIR="$REPO_DIR/$_rel"
+  if [ "$is_wsl" -eq 1 ]; then
+    case "$REPO_DIR" in
+      /mnt/[a-zA-Z]/*) ;;  # already Windows-visible
+      *)
+        for _d in /mnt/c/Users/*/Projects/dotfiles/"$_rel"; do
+          [ -d "$_d" ] && { MCP_SRC_DIR="$_d"; break; }
+        done
+        unset _d ;;
+    esac
+  fi
+  unset _rel
 fi
 export MCP_SRC_DIR="${MCP_SRC_DIR:-}"
 
 # ---------------------------------------------------------------------------
 # Where each client keeps its config
 # ---------------------------------------------------------------------------
-os="$(uname -s)"
-is_wsl=0
-grep -qi microsoft /proc/version 2>/dev/null && is_wsl=1
-
 # WINHOME: the Windows user dir, seen from WSL.
 if [ "$is_wsl" -eq 1 ] && [ -z "${WINHOME:-}" ] && [ -d /mnt/c/Users ]; then
   for _w in /mnt/c/Users/*/; do

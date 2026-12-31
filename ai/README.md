@@ -7,6 +7,7 @@ shell and editor configs in the rest of this repo.
 ai/
 ├── mcp/servers.json       source of truth for MCP servers (${VAR} placeholders)
 ├── mcp/mcp.env.example    template for the untracked, machine-local values
+├── mcp/local-readonly/    source for the obsidian-mcp and anki-mcp servers
 ├── render.sh              merge servers.json into each client's config
 ├── lib/render_mcp.py      the substitution + merge itself
 └── claude/
@@ -73,5 +74,7 @@ config that fails silently at launch.
 - Under WSL, POSIX paths in `mcp.env` are converted to `C:\...` for the
   Windows-side Claude Desktop config automatically. Write `/mnt/c/...` and let
   it translate.
-- MCP server *source* is not vendored here. `obsidian-mcp` and `anki-mcp` come
-  from the separate `mcp-local-readonly` repo, located via `${MCP_SRC_DIR}`.
+- `obsidian-mcp` and `anki-mcp` are vendored in `ai/mcp/local-readonly/` and
+  launched from there via `${MCP_SRC_DIR}`, which defaults to that path. See
+  that directory's README for what the two servers expose and what has to be
+  running for them to work. `uv` builds their `.venv/` in place; it's ignored.

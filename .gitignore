@@ -16,3 +16,6 @@ mcp.env
 # Python bytecode from ai/lib
 __pycache__/
 *.pyc
+
+# uv builds the MCP servers' virtualenv in place, inside the tracked source.
+.venv/

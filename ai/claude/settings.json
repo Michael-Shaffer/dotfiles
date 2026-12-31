@@ -6,8 +6,7 @@
       "Edit(*)",
       "Write(*)",
       "WebFetch",
-      "WebSearch",
-      "mcp__*"
+      "WebSearch"
     ],
     "deny": [
       "Bash(rm -rf:*)",
@@ -18,11 +17,23 @@
     ],
     "defaultMode": "acceptEdits"
   },
+  "enableWorkflows": true,
+  "enabledPlugins": {
+    "typesafe@typesafe-ai": true,
+    "themes-for-claude@claude-desktop-themes": true,
+    "code-simplifier@claude-plugins-official": true
+  },
   "extraKnownMarketplaces": {
     "typesafe-ai": {
       "source": {
         "source": "github",
         "repo": "typesafe-ai/skills"
+      }
+    },
+    "claude-desktop-themes": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/0toshigami/claude-desktop-themes.git"
       }
     }
   },
@@ -30,12 +41,13 @@
   "sandbox": {
     "enabled": false
   },
-  "agentPushNotifEnabled": true,
-  "skipWorkflowUsageWarning": true,
-  "enableWorkflows": true,
-  "enabledPlugins": {
-    "typesafe@typesafe-ai": true
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "autoCompactWindow": "auto"
+    }
   },
+  "skipWorkflowUsageWarning": true,
+  "agentPushNotifEnabled": true,
   "env": {
     "CLAUDE_CODE_PLUGIN_DIRS": "~/Projects/dotfiles/ai/claude/mods/koi-mosaic-night"
   }
